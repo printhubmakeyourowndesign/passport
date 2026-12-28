@@ -69,13 +69,6 @@
     .swatch {
       width: 14px; height: 14px; border-radius: 50%; border: 1px solid #9ca3af; display: inline-block;
     }
-    .enhance-toggle {
-      display: flex; align-items: center; justify-content: space-between;
-      margin-top: 12px; padding: 10px 12px; background: #f0f9ff;
-      border: 1px solid #bae6fd; border-radius: 8px; font-size: 13px; font-weight: 600; color: #0369a1;
-      cursor: pointer;
-    }
-    .enhance-toggle input { width: 18px; height: 18px; accent-color: var(--primary); cursor: pointer; }
     .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     @media (max-width: 600px) { .form-grid { grid-template-columns: 1fr; } }
     label.field-label {
@@ -128,7 +121,7 @@
 
 <header>
   <h1>Print Hub — 30 Passport Size Photos</h1>
-  <p>Upload any photo • Auto background removal & enhancement • Ready to print</p>
+  <p>Upload any photo • Change background • Ready to print</p>
 </header>
 
 <div class="container">
@@ -137,13 +130,13 @@
     <div id="pillStep2" class="step-pill">2. Delivery Details</div>
   </div>
 
-  <!-- STEP 1: UPLOAD, AI BG REMOVE, ENHANCE & CROP -->
+  <!-- STEP 1: UPLOAD, AI BG REMOVE & CROP -->
   <div id="step1Section">
     <div class="card">
       <h3 style="margin:0 0 10px;font-size:15px;">Upload Your Photo</h3>
       <label class="upload-box">
         <strong>Tap here to select a selfie or normal photo</strong><br/>
-        <span style="font-size:12px;color:#6b7280;">We automatically remove the background & enhance clarity</span>
+        <span style="font-size:12px;color:#6b7280;">Background will be replaced with your chosen color</span>
         <input type="file" id="photoInput" accept="image/*" />
       </label>
     </div>
@@ -175,11 +168,6 @@
               Original
             </button>
           </div>
-
-          <label class="enhance-toggle" for="enhanceCheck">
-            <span>Studio Enhance (Auto-Light & Sharpen)</span>
-            <input type="checkbox" id="enhanceCheck" checked onchange="updateLivePreview()" />
-          </label>
         </div>
 
         <div class="preview-box">
@@ -326,12 +314,26 @@
         const w = results.image.width;
         const h = results.image.height;
 
+        // Sharpen mask edges to reduce background color bleeding onto white clothes/collars
+        const maskCanvas = document.createElement('canvas');
+        maskCanvas.width = w;
+        maskCanvas.height = h;
+        const mctx = maskCanvas.getContext('2d');
+        mctx.drawImage(results.segmentationMask, 0, 0, w, h);
+        const maskData = mctx.getImageData(0, 0, w, h);
+        const md = maskData.data;
+        for (let i = 0; i < md.length; i += 4) {
+          const alpha = md[i + 3];
+          md[i + 3] = alpha > 160 ? 255 : alpha < 95 ? 0 : Math.round(((alpha - 95) / 65) * 255);
+        }
+        mctx.putImageData(maskData, 0, 0);
+
         const fg = document.createElement('canvas');
         fg.width = w;
         fg.height = h;
         const fctx = fg.getContext('2d');
         fctx.clearRect(0, 0, w, h);
-        fctx.drawImage(results.segmentationMask, 0, 0, w, h);
+        fctx.drawImage(maskCanvas, 0, 0, w, h);
         fctx.globalCompositeOperation = 'source-in';
         fctx.drawImage(results.image, 0, 0, w, h);
 
@@ -351,68 +353,14 @@
     });
   }
 
-  // Free in-browser Studio Enhancement: brightness/contrast/saturation + sharpening convolution
-  function applyStudioEnhance(sourceCanvas) {
-    const w = sourceCanvas.width;
-    const h = sourceCanvas.height;
-
-    const filtered = document.createElement('canvas');
-    filtered.width = w;
-    filtered.height = h;
-    const fctx = filtered.getContext('2d');
-    fctx.filter = 'brightness(1.06) contrast(1.08) saturate(1.05)';
-    fctx.drawImage(sourceCanvas, 0, 0, w, h);
-    fctx.filter = 'none';
-
-    const imgData = fctx.getImageData(0, 0, w, h);
-    const src = imgData.data;
-    const out = new Uint8ClampedArray(src.length);
-
-    // Subtle 3x3 sharpening kernel
-    const amount = 0.35;
-    const kCenter = 1 + 4 * amount;
-    const kSide = -amount;
-
-    for (let y = 0; y < h; y++) {
-      for (let x = 0; x < w; x++) {
-        const idx = (y * w + x) * 4;
-        if (x === 0 || y === 0 || x === w - 1 || y === h - 1) {
-          out[idx] = src[idx];
-          out[idx + 1] = src[idx + 1];
-          out[idx + 2] = src[idx + 2];
-          out[idx + 3] = src[idx + 3];
-          continue;
-        }
-        const up = ((y - 1) * w + x) * 4;
-        const down = ((y + 1) * w + x) * 4;
-        const left = (y * w + (x - 1)) * 4;
-        const right = (y * w + (x + 1)) * 4;
-
-        for (let c = 0; c < 3; c++) {
-          const val = src[idx + c] * kCenter +
-            (src[up + c] + src[down + c] + src[left + c] + src[right + c]) * kSide;
-          out[idx + c] = Math.max(0, Math.min(255, val));
-        }
-        out[idx + 3] = src[idx + 3];
-      }
-    }
-
-    imgData.data.set(out);
-    fctx.putImageData(imgData, 0, 0);
-    return filtered;
-  }
-
   function getFinalPassportCanvas() {
     if (!cropper) return null;
-    const base = cropper.getCroppedCanvas({
+    return cropper.getCroppedCanvas({
       width: 413,
       height: 531,
       imageSmoothingEnabled: true,
       imageSmoothingQuality: 'high'
     });
-    if (!base) return null;
-    const enhanceOn = document.getElementById('enhanceCheck').checked;
-    return enhanceOn ? applyStudioEnhance(base) : base;
   }
 
   function updateLivePreview() {
@@ -447,7 +395,7 @@
     const file = e.target.files[0];
     if (!file) return;
 
-    showProgress('Processing with AI...', 'Removing background & enhancing photo...', 35);
+    showProgress('Processing Photo...', 'Replacing background...', 35);
     const reader = new FileReader();
     reader.onload = async () => {
       originalDataUrl = reader.result;
@@ -460,7 +408,7 @@
         document.getElementById('footerStatus').textContent = '30 passport copies ready';
         initCropper(processed);
       } catch (err) {
-        alert('AI background removal could not run on this browser—loaded original photo instead.');
+        alert('Background removal could not run on this browser—loaded original photo instead.');
         document.getElementById('editorCard').classList.remove('hidden');
         document.getElementById('nextBtn').disabled = false;
         document.getElementById('footerStatus').textContent = '30 passport copies ready';
@@ -493,9 +441,8 @@
       return;
     }
     const bgLabel = selectedBg === '#ffffff' ? 'White' : selectedBg === '#dbeafe' ? 'Light Blue' : selectedBg === '#38bdf8' ? 'Sky Blue' : 'Original';
-    const enhanced = document.getElementById('enhanceCheck').checked ? 'On' : 'Off';
     document.getElementById('step2Summary').innerHTML =
-      `<strong>Order Summary:</strong> ${FIXED_COPIES} Passport Size Photos • Background: ${bgLabel} • Enhance: ${enhanced}`;
+      `<strong>Order Summary:</strong> ${FIXED_COPIES} Passport Size Photos • Background: ${bgLabel}`;
 
     document.getElementById('step1Section').classList.add('hidden');
     document.getElementById('footerStep1').classList.add('hidden');
@@ -574,8 +521,7 @@
 
       const orderId = 'PP' + Date.now().toString().slice(-6);
       const bgLabel = selectedBg === '#ffffff' ? 'White' : selectedBg === '#dbeafe' ? 'Light Blue' : selectedBg === '#38bdf8' ? 'Sky Blue' : 'Original';
-      const enhanced = document.getElementById('enhanceCheck').checked ? 'Enhanced' : 'Standard';
-      const fullAddress = `Passport (${FIXED_COPIES} copies, ${bgLabel} BG, ${enhanced}) | ${address} - Pincode: ${pincode}`;
+      const fullAddress = `Passport (${FIXED_COPIES} copies, ${bgLabel} BG) | ${address} - Pincode: ${pincode}`;
 
       showProgress('Uploading Order...', 'Sending your 30 passport photos to Print Hub...', 85);
 
@@ -594,14 +540,14 @@
           `Order ID: ${orderId}`,
           `Name: ${name}`,
           `Mobile: ${phone}`,
-          `Copies: ${FIXED_COPIES} (${bgLabel} background, ${enhanced})`,
+          `Copies: ${FIXED_COPIES} (${bgLabel} background)`,
           `Address: ${address}`,
           `Pincode: ${pincode}`
         ];
         const waUrl = `https://wa.me/${PRINTHUB_WHATSAPP_NUMBER}?text=${encodeURIComponent(msgLines.join('\n'))}`;
 
         document.getElementById('modalOrderId').textContent = orderId;
-        document.getElementById('modalOrderSummary').textContent = `${FIXED_COPIES} copies • ${bgLabel} background • ${enhanced}`;
+        document.getElementById('modalOrderSummary').textContent = `${FIXED_COPIES} copies • ${bgLabel} background`;
         document.getElementById('whatsappBtn').href = waUrl;
         document.getElementById('successModal').classList.add('active');
         btn.textContent = 'Submitted ✓';
