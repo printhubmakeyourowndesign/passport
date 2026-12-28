@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Print Hub — Passport Size Photos</title>
+  <title>Print Hub — 30 Passport Size Photos</title>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.css" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.js"></script>
   <!-- Free in-browser AI Selfie Segmentation (Google MediaPipe) -->
@@ -69,13 +69,13 @@
     .swatch {
       width: 14px; height: 14px; border-radius: 50%; border: 1px solid #9ca3af; display: inline-block;
     }
-    .pack-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 8px; }
-    @media (max-width: 480px) { .pack-grid { grid-template-columns: repeat(2, 1fr); } }
-    .pack-btn {
-      padding: 10px 6px; border: 2px solid #d1d5db; border-radius: 8px;
-      background: #fff; cursor: pointer; font-size: 13px; font-weight: 700; text-align: center;
+    .enhance-toggle {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-top: 12px; padding: 10px 12px; background: #f0f9ff;
+      border: 1px solid #bae6fd; border-radius: 8px; font-size: 13px; font-weight: 600; color: #0369a1;
+      cursor: pointer;
     }
-    .pack-btn.active { border-color: var(--primary); background: #fff1f2; color: var(--primary); }
+    .enhance-toggle input { width: 18px; height: 18px; accent-color: var(--primary); cursor: pointer; }
     .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     @media (max-width: 600px) { .form-grid { grid-template-columns: 1fr; } }
     label.field-label {
@@ -127,23 +127,23 @@
 <body>
 
 <header>
-  <h1>Print Hub — Passport Size Photos</h1>
-  <p>Upload any photo • Auto background removal • Ready to print</p>
+  <h1>Print Hub — 30 Passport Size Photos</h1>
+  <p>Upload any photo • Auto background removal & enhancement • Ready to print</p>
 </header>
 
 <div class="container">
   <div class="step-bar">
-    <div id="pillStep1" class="step-pill active">1. Photo & Copies</div>
+    <div id="pillStep1" class="step-pill active">1. Upload & Adjust</div>
     <div id="pillStep2" class="step-pill">2. Delivery Details</div>
   </div>
 
-  <!-- STEP 1: UPLOAD, AI BG REMOVE, CROP & PACK -->
+  <!-- STEP 1: UPLOAD, AI BG REMOVE, ENHANCE & CROP -->
   <div id="step1Section">
     <div class="card">
       <h3 style="margin:0 0 10px;font-size:15px;">Upload Your Photo</h3>
       <label class="upload-box">
         <strong>Tap here to select a selfie or normal photo</strong><br/>
-        <span style="font-size:12px;color:#6b7280;">AI will automatically remove the background for you</span>
+        <span style="font-size:12px;color:#6b7280;">We automatically remove the background & enhance clarity</span>
         <input type="file" id="photoInput" accept="image/*" />
       </label>
     </div>
@@ -175,6 +175,11 @@
               Original
             </button>
           </div>
+
+          <label class="enhance-toggle" for="enhanceCheck">
+            <span>Studio Enhance (Auto-Light & Sharpen)</span>
+            <input type="checkbox" id="enhanceCheck" checked onchange="updateLivePreview()" />
+          </label>
         </div>
 
         <div class="preview-box">
@@ -182,18 +187,9 @@
           <div class="preview-frame">
             <img id="livePreview" src="" alt="Passport preview" />
           </div>
-          <div style="font-size:11px;color:#6b7280;">Standard size: 35 × 45 mm</div>
+          <div style="font-size:11px;color:#374151;font-weight:600;">Pack: 30 Copies</div>
+          <div style="font-size:11px;color:#6b7280;margin-top:2px;">Standard size: 35 × 45 mm</div>
         </div>
-      </div>
-    </div>
-
-    <div id="packCard" class="card hidden">
-      <h3 style="margin:0 0 6px;font-size:15px;">Select Number of Copies</h3>
-      <div class="pack-grid">
-        <button class="pack-btn" data-count="8" onclick="setCopies(8, this)">8 Copies</button>
-        <button class="pack-btn active" data-count="12" onclick="setCopies(12, this)">12 Copies</button>
-        <button class="pack-btn" data-count="16" onclick="setCopies(16, this)">16 Copies</button>
-        <button class="pack-btn" data-count="30" onclick="setCopies(30, this)">30 Copies</button>
       </div>
     </div>
   </div>
@@ -229,7 +225,7 @@
 <div class="sticky-footer" id="footerStep1">
   <div>
     <div class="status-text" id="footerStatus">Upload a photo to start</div>
-    <div style="font-size:11px;color:#6b7280;">Passport Size Photo Pack</div>
+    <div style="font-size:11px;color:#6b7280;">30 Passport Size Photos Pack</div>
   </div>
   <button class="btn" id="nextBtn" onclick="goToStep2()" disabled>Next: Enter Details →</button>
 </div>
@@ -256,7 +252,7 @@
   <div class="modal-content" style="text-align:center;">
     <h2 style="margin:0 0 6px;font-size:20px;color:#166534;">Order Uploaded!</h2>
     <p style="margin:0 0 10px;font-size:13px;color:#4b5563;">
-      Your passport size photo has been sent to Print Hub.
+      Your 30 passport size photos have been sent to Print Hub.
     </p>
     <div class="order-badge">
       <div style="font-size:12px;">Your Order ID</div>
@@ -278,11 +274,11 @@
 <script>
   const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzHUlYR9LVuwAarQcIdDcChp6xWD4umWbhSFGktOiqVfBIY6ZUmTt5buBOylcwWwrJByg/exec';
   const PRINTHUB_WHATSAPP_NUMBER = '919014700637';
+  const FIXED_COPIES = 30;
 
   let originalDataUrl = null;
-  let maskedDataUrlMap = {}; // cache per bgColor
+  let maskedDataUrlMap = {};
   let selectedBg = '#ffffff';
-  let selectedCopies = 12;
   let cropper = null;
   let segmenter = null;
 
@@ -330,7 +326,6 @@
         const w = results.image.width;
         const h = results.image.height;
 
-        // Draw foreground person masked onto temp canvas
         const fg = document.createElement('canvas');
         fg.width = w;
         fg.height = h;
@@ -340,7 +335,6 @@
         fctx.globalCompositeOperation = 'source-in';
         fctx.drawImage(results.image, 0, 0, w, h);
 
-        // Composite onto chosen solid passport background
         const out = document.createElement('canvas');
         out.width = w;
         out.height = h;
@@ -357,11 +351,74 @@
     });
   }
 
+  // Free in-browser Studio Enhancement: brightness/contrast/saturation + sharpening convolution
+  function applyStudioEnhance(sourceCanvas) {
+    const w = sourceCanvas.width;
+    const h = sourceCanvas.height;
+
+    const filtered = document.createElement('canvas');
+    filtered.width = w;
+    filtered.height = h;
+    const fctx = filtered.getContext('2d');
+    fctx.filter = 'brightness(1.06) contrast(1.08) saturate(1.05)';
+    fctx.drawImage(sourceCanvas, 0, 0, w, h);
+    fctx.filter = 'none';
+
+    const imgData = fctx.getImageData(0, 0, w, h);
+    const src = imgData.data;
+    const out = new Uint8ClampedArray(src.length);
+
+    // Subtle 3x3 sharpening kernel
+    const amount = 0.35;
+    const kCenter = 1 + 4 * amount;
+    const kSide = -amount;
+
+    for (let y = 0; y < h; y++) {
+      for (let x = 0; x < w; x++) {
+        const idx = (y * w + x) * 4;
+        if (x === 0 || y === 0 || x === w - 1 || y === h - 1) {
+          out[idx] = src[idx];
+          out[idx + 1] = src[idx + 1];
+          out[idx + 2] = src[idx + 2];
+          out[idx + 3] = src[idx + 3];
+          continue;
+        }
+        const up = ((y - 1) * w + x) * 4;
+        const down = ((y + 1) * w + x) * 4;
+        const left = (y * w + (x - 1)) * 4;
+        const right = (y * w + (x + 1)) * 4;
+
+        for (let c = 0; c < 3; c++) {
+          const val = src[idx + c] * kCenter +
+            (src[up + c] + src[down + c] + src[left + c] + src[right + c]) * kSide;
+          out[idx + c] = Math.max(0, Math.min(255, val));
+        }
+        out[idx + 3] = src[idx + 3];
+      }
+    }
+
+    imgData.data.set(out);
+    fctx.putImageData(imgData, 0, 0);
+    return filtered;
+  }
+
+  function getFinalPassportCanvas() {
+    if (!cropper) return null;
+    const base = cropper.getCroppedCanvas({
+      width: 413,
+      height: 531,
+      imageSmoothingEnabled: true,
+      imageSmoothingQuality: 'high'
+    });
+    if (!base) return null;
+    const enhanceOn = document.getElementById('enhanceCheck').checked;
+    return enhanceOn ? applyStudioEnhance(base) : base;
+  }
+
   function updateLivePreview() {
-    if (!cropper) return;
-    const canvas = cropper.getCroppedCanvas({ width: 413, height: 531 });
+    const canvas = getFinalPassportCanvas();
     if (canvas) {
-      document.getElementById('livePreview').src = canvas.toDataURL('image/jpeg', 0.92);
+      document.getElementById('livePreview').src = canvas.toDataURL('image/jpeg', 0.94);
     }
   }
 
@@ -390,7 +447,7 @@
     const file = e.target.files[0];
     if (!file) return;
 
-    showProgress('Processing with AI...', 'Removing background & preparing your passport photo...', 35);
+    showProgress('Processing with AI...', 'Removing background & enhancing photo...', 35);
     const reader = new FileReader();
     reader.onload = async () => {
       originalDataUrl = reader.result;
@@ -399,16 +456,14 @@
         const processed = await removeBackground(originalDataUrl, selectedBg);
         showProgress('Almost Ready...', 'Loading passport editor...', 90);
         document.getElementById('editorCard').classList.remove('hidden');
-        document.getElementById('packCard').classList.remove('hidden');
         document.getElementById('nextBtn').disabled = false;
-        document.getElementById('footerStatus').textContent = `${selectedCopies} passport copies selected`;
+        document.getElementById('footerStatus').textContent = '30 passport copies ready';
         initCropper(processed);
       } catch (err) {
         alert('AI background removal could not run on this browser—loaded original photo instead.');
         document.getElementById('editorCard').classList.remove('hidden');
-        document.getElementById('packCard').classList.remove('hidden');
         document.getElementById('nextBtn').disabled = false;
-        document.getElementById('footerStatus').textContent = `${selectedCopies} passport copies selected`;
+        document.getElementById('footerStatus').textContent = '30 passport copies ready';
         initCropper(originalDataUrl);
       } finally {
         hideProgress();
@@ -432,21 +487,15 @@
     }
   }
 
-  function setCopies(count, btnEl) {
-    selectedCopies = count;
-    document.querySelectorAll('.pack-btn').forEach(b => b.classList.remove('active'));
-    btnEl.classList.add('active');
-    document.getElementById('footerStatus').textContent = `${selectedCopies} passport copies selected`;
-  }
-
   function goToStep2() {
     if (!cropper) {
       alert('Please upload a photo first.');
       return;
     }
     const bgLabel = selectedBg === '#ffffff' ? 'White' : selectedBg === '#dbeafe' ? 'Light Blue' : selectedBg === '#38bdf8' ? 'Sky Blue' : 'Original';
+    const enhanced = document.getElementById('enhanceCheck').checked ? 'On' : 'Off';
     document.getElementById('step2Summary').innerHTML =
-      `<strong>Order Summary:</strong> ${selectedCopies} Passport Size Photos • Background: ${bgLabel}`;
+      `<strong>Order Summary:</strong> ${FIXED_COPIES} Passport Size Photos • Background: ${bgLabel} • Enhance: ${enhanced}`;
 
     document.getElementById('step1Section').classList.add('hidden');
     document.getElementById('footerStep1').classList.add('hidden');
@@ -469,8 +518,8 @@
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
-  // Silently generates print-ready A4 layout (35x45mm = 413x531px @ 300 DPI, 5x6 grid up to 30 copies)
-  async function generatePrintSheet(singlePassportDataUrl, copies) {
+  // Silently generates print-ready A4 layout (35x45mm = 413x531px @ 300 DPI, 5x6 grid = 30 copies)
+  async function generatePrintSheet(singlePassportDataUrl) {
     const A4_W = 2480, A4_H = 3508;
     const photoW = 413, photoH = 531;
     const marginX = 110, marginY = 90;
@@ -486,14 +535,13 @@
 
     const img = await loadImage(singlePassportDataUrl);
 
-    for (let i = 0; i < copies; i++) {
+    for (let i = 0; i < FIXED_COPIES; i++) {
       const col = i % cols;
       const row = Math.floor(i / cols);
       const x = marginX + col * (photoW + gapX);
       const y = marginY + row * (photoH + gapY);
 
       ctx.drawImage(img, x, y, photoW, photoH);
-      // Thin black cutting outline
       ctx.strokeStyle = '#111827';
       ctx.lineWidth = 2;
       ctx.strokeRect(x, y, photoW, photoH);
@@ -519,16 +567,17 @@
     backBtn.disabled = true;
 
     try {
-      showProgress('Preparing Your Photos...', `Arranging ${selectedCopies} passport photos...`, 40);
-      const singleCanvas = cropper.getCroppedCanvas({ width: 413, height: 531 });
+      showProgress('Preparing Your Photos...', 'Arranging 30 passport photos...', 40);
+      const singleCanvas = getFinalPassportCanvas();
       const singleDataUrl = singleCanvas.toDataURL('image/jpeg', 0.94);
-      const sheets = await generatePrintSheet(singleDataUrl, selectedCopies);
+      const sheets = await generatePrintSheet(singleDataUrl);
 
       const orderId = 'PP' + Date.now().toString().slice(-6);
       const bgLabel = selectedBg === '#ffffff' ? 'White' : selectedBg === '#dbeafe' ? 'Light Blue' : selectedBg === '#38bdf8' ? 'Sky Blue' : 'Original';
-      const fullAddress = `Passport (${selectedCopies} copies, ${bgLabel} BG) | ${address} - Pincode: ${pincode}`;
+      const enhanced = document.getElementById('enhanceCheck').checked ? 'Enhanced' : 'Standard';
+      const fullAddress = `Passport (${FIXED_COPIES} copies, ${bgLabel} BG, ${enhanced}) | ${address} - Pincode: ${pincode}`;
 
-      showProgress('Uploading Order...', `Sending your ${selectedCopies} passport photos to Print Hub...`, 85);
+      showProgress('Uploading Order...', 'Sending your 30 passport photos to Print Hub...', 85);
 
       await fetch(APPS_SCRIPT_URL, {
         method: 'POST',
@@ -541,18 +590,18 @@
       setTimeout(() => {
         hideProgress();
         const msgLines = [
-          `Hi Print Hub! I just submitted my Passport Size Photo order.`,
+          `Hi Print Hub! I just submitted my 30 Passport Size Photos order.`,
           `Order ID: ${orderId}`,
           `Name: ${name}`,
           `Mobile: ${phone}`,
-          `Copies: ${selectedCopies} (${bgLabel} background)`,
+          `Copies: ${FIXED_COPIES} (${bgLabel} background, ${enhanced})`,
           `Address: ${address}`,
           `Pincode: ${pincode}`
         ];
         const waUrl = `https://wa.me/${PRINTHUB_WHATSAPP_NUMBER}?text=${encodeURIComponent(msgLines.join('\n'))}`;
 
         document.getElementById('modalOrderId').textContent = orderId;
-        document.getElementById('modalOrderSummary').textContent = `${selectedCopies} copies • ${bgLabel} background`;
+        document.getElementById('modalOrderSummary').textContent = `${FIXED_COPIES} copies • ${bgLabel} background • ${enhanced}`;
         document.getElementById('whatsappBtn').href = waUrl;
         document.getElementById('successModal').classList.add('active');
         btn.textContent = 'Submitted ✓';
