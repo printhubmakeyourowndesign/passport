@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Print Hub — 30 Passport Size Photos</title>
+  <title>Print Hub — 30 Passport Size Photos @ ₹99</title>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.css" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.js"></script>
   <!-- Free in-browser AI Selfie Segmentation (Google MediaPipe) -->
@@ -24,6 +24,17 @@
     }
     header h1 { margin: 0; font-size: 18px; }
     header p { margin: 4px 0 0; font-size: 12px; color: #d1d5db; }
+    .price-banner {
+      display: inline-flex; align-items: center; gap: 8px;
+      margin-top: 8px; background: #1f2937; padding: 5px 12px; border-radius: 999px;
+      font-size: 13px;
+    }
+    .old-price { text-decoration: line-through; color: #9ca3af; font-weight: 500; }
+    .new-price { color: #fde047; font-weight: 800; font-size: 15px; }
+    .off-badge {
+      background: var(--primary); color: #fff; font-size: 11px; font-weight: 700;
+      padding: 2px 7px; border-radius: 999px;
+    }
     .container { max-width: 720px; margin: 14px auto; padding: 0 12px; }
     .card {
       background: var(--card); border-radius: 12px; padding: 14px;
@@ -88,6 +99,11 @@
       font-size: 15px; border-radius: 10px; margin-top: 12px;
     }
     .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .contact-bar {
+      text-align: center; font-size: 12px; color: #4b5563;
+      padding: 12px; margin-top: 8px;
+    }
+    .contact-bar a { color: var(--primary); font-weight: 600; text-decoration: none; }
     .sticky-footer {
       position: fixed; bottom: 0; left: 0; right: 0; background: #fff;
       border-top: 1px solid #e5e7eb; padding: 12px 16px;
@@ -121,6 +137,11 @@
 
 <header>
   <h1>Print Hub — 30 Passport Size Photos</h1>
+  <div class="price-banner">
+    <span class="old-price">₹199</span>
+    <span class="new-price">₹99</span>
+    <span class="off-badge">50% OFF</span>
+  </div>
   <p>Upload any photo • Change background • Ready to print</p>
 </header>
 
@@ -207,13 +228,20 @@
       <div id="step2Summary" style="margin-top:14px; font-size:13px; color:#374151; background:#f9fafb; padding:10px; border-radius:8px; border:1px solid #e5e7eb;"></div>
     </div>
   </div>
+
+  <div class="contact-bar">
+    Need help? WhatsApp: <a href="https://wa.me/919014700637" target="_blank" rel="noopener">9014700637</a> •
+    Email: <a href="mailto:printhubdmm@gmail.com">printhubdmm@gmail.com</a>
+  </div>
 </div>
 
 <!-- Sticky Footer Step 1 -->
 <div class="sticky-footer" id="footerStep1">
   <div>
     <div class="status-text" id="footerStatus">Upload a photo to start</div>
-    <div style="font-size:11px;color:#6b7280;">30 Passport Size Photos Pack</div>
+    <div style="font-size:11px;color:#6b7280;">
+      <span style="text-decoration:line-through;">₹199</span> <strong style="color:#e11d48;">₹99</strong> (50% OFF)
+    </div>
   </div>
   <button class="btn" id="nextBtn" onclick="goToStep2()" disabled>Next: Enter Details →</button>
 </div>
@@ -253,6 +281,9 @@
     <a id="whatsappBtn" class="btn btn-whatsapp" href="#" target="_blank" rel="noopener">
       Send Order ID on WhatsApp
     </a>
+    <p style="margin:10px 0 0;font-size:11px;color:#6b7280;">
+      Email: <a href="mailto:printhubdmm@gmail.com" style="color:#e11d48;">printhubdmm@gmail.com</a>
+    </p>
     <button class="btn btn-secondary" style="width:100%;margin-top:8px;" onclick="closeSuccessModal()">
       Close
     </button>
@@ -442,7 +473,7 @@
     }
     const bgLabel = selectedBg === '#ffffff' ? 'White' : selectedBg === '#dbeafe' ? 'Light Blue' : selectedBg === '#38bdf8' ? 'Sky Blue' : 'Original';
     document.getElementById('step2Summary').innerHTML =
-      `<strong>Order Summary:</strong> ${FIXED_COPIES} Passport Size Photos • Background: ${bgLabel}`;
+      `<strong>Order Summary:</strong> ${FIXED_COPIES} Passport Size Photos • Background: ${bgLabel} • Price: <span style="text-decoration:line-through;color:#6b7280;">₹199</span> <strong style="color:#e11d48;">₹99</strong> (50% OFF)`;
 
     document.getElementById('step1Section').classList.add('hidden');
     document.getElementById('footerStep1').classList.add('hidden');
@@ -538,6 +569,7 @@
         const msgLines = [
           `Hi Print Hub! I just submitted my 30 Passport Size Photos order.`,
           `Order ID: ${orderId}`,
+          `Price: ₹99 (50% OFF from ₹199)`,
           `Name: ${name}`,
           `Mobile: ${phone}`,
           `Copies: ${FIXED_COPIES} (${bgLabel} background)`,
@@ -547,7 +579,7 @@
         const waUrl = `https://wa.me/${PRINTHUB_WHATSAPP_NUMBER}?text=${encodeURIComponent(msgLines.join('\n'))}`;
 
         document.getElementById('modalOrderId').textContent = orderId;
-        document.getElementById('modalOrderSummary').textContent = `${FIXED_COPIES} copies • ${bgLabel} background`;
+        document.getElementById('modalOrderSummary').textContent = `${FIXED_COPIES} copies • ${bgLabel} background • ₹99 (50% OFF)`;
         document.getElementById('whatsappBtn').href = waUrl;
         document.getElementById('successModal').classList.add('active');
         btn.textContent = 'Submitted ✓';
